@@ -46,11 +46,11 @@ def parse_with_llm(summary_text):
     # 防呆：內容太短不處理
     if pd.isna(summary_text) or len(str(summary_text)) < 10:
         return None
-
+    time.sleep(15)  # 主動先睡 15 秒，避免連續請求太快
     # 設定重試參數
     max_retries = 5       # 最多重試 5 次
     base_wait_time = 15   # 基礎等待秒數 (每次失敗至少等 15 秒)
-
+    
     for attempt in range(max_retries):
         try:
             # 呼叫 Gemini

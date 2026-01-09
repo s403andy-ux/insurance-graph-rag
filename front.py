@@ -10,7 +10,7 @@ NEO4J_AUTH = ("neo4j", st.secrets["NEO4J_PASSWORD"])
 GOOGLE_API_KEY = st.secrets["GOOGLE_API_KEY"]
 
 # 設定模型 (請確認你的 API 支援的版本)
-EMBEDDING_MODEL = "models/text-embedding-004"
+EMBEDDING_MODEL = "models/gemini-embedding-001"
 CHAT_MODEL = "models/gemini-2.5-flash" # 或 "models/gemini-1.5-flash"
 
 genai.configure(api_key=GOOGLE_API_KEY)

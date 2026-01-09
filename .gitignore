@@ -12,3 +12,9 @@ secrets.toml
 
 # 資料檔
 new_data.csv
+
+# Neo4j local data
+neo4j/
+
+# OS
+.DS_Store

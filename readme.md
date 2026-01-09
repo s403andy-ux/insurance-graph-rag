@@ -1,61 +1,61 @@
-# ⚖️ 保險評議 AI 助手 (Insurance GraphRAG)
+#  Insurance Dispute GraphRAG
+### 保險評議案例 × 知識圖譜 × 向量搜尋 × RAG 問答系統
 
-## 📌 專案概述
-本專案是一個基於圖形資料庫 (Graph Database) 與檢索增強生成 (RAG) 的智慧問答系統。
-專為保險理賠申訴場景設計，協助使用者快速檢索過往評議案例、爭點與判決理由。
-
-- **版本**: v1.0 (Vector-Only Multi-Index)
-- **最後更新**: 2025-12-05
-
-## 🛠️ 核心技術堆疊
-- **Database**: Neo4j (Graph Database) - 儲存結構化圖譜與向量索引。
-- **LLM / Embedding**: Google Gemini (gemini-2.5-flash) / models/text-embedding-004。
-- **Interface**: Streamlit - 前端互動介面。
-- **Language**: Python 3.9+
+> This project demonstrates an end-to-end **GraphRAG pipeline** for insurance dispute analysis,  
+> combining **LLM-based parsing, Neo4j graph database, vector search, and RAG QA**.
 
 ---
 
-## 🏗️ 系統架構說明
+##  專案簡介（Project Overview）
 
-### 1. 資料處理 (ETL) - `import_new_data.py`
-系統的「地基」，負責將非結構化 CSV 資料轉為結構化圖譜。
+本專案是一套 **以保險評議中心案例為核心的 GraphRAG（Graph-based Retrieval-Augmented Generation）系統**，  
+結合 **LLM 結構化解析、Neo4j 圖形資料庫、向量搜尋（Vector Search）與 Streamlit 問答介面**，  
+用於支援 **保險理賠爭議分析、案例比對與決策輔助**。
 
-*   **資料源**: `new_data.csv` (含評議字號、摘要、連結等)。
-*   **結構化解析 (Structure Parsing)**:
-    *   **方法**: 使用 LLM (`gemini-2.5-flash`) 取代傳統 Regex。
-    *   **提取內容**: 自動將長篇摘要拆解為 `Issue` (爭點)、`Reasoning` (理由)、`Argument` (主張)，以及實體 (`MedicalCondition`, `Treatment`, `Law`)。
-*   **向量化策略 (Vectorization Strategy)**:
-    *   **模型**: `models/text-embedding-004` (維度 768)。
-    *   **關鍵優化 - 上下文拼貼 (Context Enrichment)**: 在生成向量前，系統會自動將 `[爭議類型 | 疾病 | 治療]` 拼貼到 `Issue`、`Reasoning` 和 `Argument` 的原始文字前，大幅增加搜尋召回率。
-*   **資料庫架構 (Schema)**:
-    *   **中心節點**: `Case`
-    *   **衛星節點 (具備 Vector)**: `Issue`, `Reasoning`, `Argument`
-    *   **實體節點**: `MedicalCondition`, `Treatment`, `DisputeType`
-
-### 2. 查詢與生成 (App) - `front.py`
-系統的「大腦」，負責檢索與回答。
-
-*   **檢索策略 (Retrieval Strategy)**: **多路徑向量搜尋 (Multi-Path Vector Search)**
-    *   同時查詢三個獨立的向量索引：
-        1.  `issue_embedding_index` (搜爭點)
-        2.  `reason_embedding_index` (搜理由)
-        3.  `argument_embedding_index` (搜申請人主張)
-    *   **參數設定**: `TOP_K = 10` (每個索引取前 10 名)。
-    *   **排序邏輯**: 將 30 筆候選資料混合，依相似度分數 (score) 排序，最終取前 10 名。
-*   **生成策略 (Generation / RAG)**:
-    *   **模型**: `gemini-2.5-flash`。
-    *   **Prompt Engineering 重點**:
-        1.  強制使用 Markdown 格式處理超連結（解決連結括號問題）。
-        2.  禁止使用內部編號（如「案例 1」），強制使用「評議字號」。
-        3.  要求 AI 綜合多個片段進行論述。
+###  專案目標
+- 將「非結構化的評議案例摘要」轉為 **可查詢、可推理、可向量化的知識圖譜**
+- 支援自然語言提問，例如：
+  - 「關於手術認定，有哪些常見爭點？」
+  - 「哪些案例在疾病認定上被否決？」
 
 ---
 
-## 🚀 如何執行
+##  系統特色（Key Features）
 
-### 前置準備
-請確保 `.streamlit/secrets.toml` 已設定好 API Key。
+-  **LLM-based 精細結構化解析（非 Regex）**
+-  **Multi-Index Vector Search（Issue / Reasoning / Argument）**
+-  **Graph + Vector 混合檢索架構**
+-  **Context Enrichment 提升向量召回率**
+-  **RAG 生成回答並附上原始案例超連結**
+-  **完整檢索除錯視窗（Cypher + Retrieved Context）**
 
-### 1. 資料匯入 (僅需執行一次或資料更新時)
-```bash
-python import_new_data.py
+---
+
+##  技術堆疊（Tech Stack）
+
+| Layer | Technology |
+|------|-----------|
+| LLM | Google Gemini 2.5 Flash |
+| Embedding | Gemini Embedding (`models/gemini-embedding-001`) |
+| Graph DB | Neo4j (Vector Index) |
+| Backend | Python 3.9+ |
+| Frontend | Streamlit |
+| Retrieval | Neo4j Vector Search |
+| Paradigm | GraphRAG |
+
+---
+
+##  系統架構（Architecture）
+
+```text
+CSV（評議案例）
+   ↓
+LLM 結構化解析
+   ↓
+Graph Schema（Case / Issue / Reasoning / Argument）
+   ↓
+Context Enriched Embedding
+   ↓
+Neo4j Vector Index（3 條檢索路徑）
+   ↓
+RAG 問答生成（Gemini）
